@@ -12,8 +12,13 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or ""
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+GEMINI_API_KEY = (
+    os.getenv("GEMINI_API_KEY")
+    or os.getenv("GOOGLE_API_KEY")
+    or ""
+).strip()
+
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
 
 app = FastAPI(title="MakkalKural API")
 app.add_middleware(
@@ -24,8 +29,26 @@ app.add_middleware(
 )
 
 # Optional comma-separated backup models, tried if the main one stays overloaded
-FALLBACK_MODELS = [m.strip() for m in os.getenv("GEMINI_FALLBACK_MODELS", "").split(",") if m.strip()]
+FALLBACK_MODELS = [
+    m.strip()
+    for m in os.getenv("GEMINI_FALLBACK_MODELS", "").strip().split(",")
+    if m.strip()
+]
 
+# Debugging information - never print the actual API key
+print("========== GEMINI DEBUG ==========")
+print("API Key configured:", bool(GEMINI_API_KEY))
+print("API Key length:", len(GEMINI_API_KEY))
+print("API Key contains newline:", "\n" in GEMINI_API_KEY)
+print("API Key contains carriage return:", "\r" in GEMINI_API_KEY)
+print(
+    "API Key contains control characters:",
+    any(ord(c) < 32 for c in GEMINI_API_KEY)
+)
+print("Model:", repr(GEMINI_MODEL))
+print("Model contains newline:", "\n" in GEMINI_MODEL)
+print("Fallback models:", repr(FALLBACK_MODELS))
+print("==================================")
 # Separate client for streaming letters (longer limit, since text arrives gradually)
 stream_client = (
     genai.Client(api_key=GEMINI_API_KEY, http_options=types.HttpOptions(timeout=90000))
