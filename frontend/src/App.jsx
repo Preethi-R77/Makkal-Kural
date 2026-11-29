@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { jsPDF } from "jspdf";
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || ""
+).replace(/\/$/, "");
+
 const SAMPLES = [
   "Velachery main road-la 3 days-aa drainage overflow aaguthu",
   "Anna Nagar 2nd avenue-la garbage 4 naala edukala, romba smell varuthu",
@@ -118,7 +122,7 @@ export default function App() {
   }
 
   async function streamDraft(payload, onText) {
-    const r = await fetch("/api/draft", {
+    const r = await fetch(`${API_BASE_URL}/api/draft`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -142,7 +146,7 @@ export default function App() {
     setLoading(true);
     try {
       // Phase 1: quick analysis (department, category, ward, Tamil summary)
-      const r = await fetch("/api/analyze", {
+      const r = await fetch(`${API_BASE_URL}/api/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, address: address || null }),
