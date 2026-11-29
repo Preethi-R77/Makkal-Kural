@@ -193,8 +193,12 @@ def process(body: ComplaintIn):
 
     try:
         data = call_gemini(user_msg)
-    except Exception as e:  # keep prototype errors readable in the UI
-        raise HTTPException(502, f"AI processing failed: {e}")
+    except Exception as e:
+    import traceback
+    print("========== GEMINI ERROR ==========")
+    traceback.print_exc()
+    print("==================================")
+    raise HTTPException(502, f"AI processing failed: {e}")
 
     required = ["department", "ward_and_zone", "issue_category", "formal_grievance", "rti_form_a", "tamil_summary"]
     missing = [k for k in required if k not in data]
@@ -281,7 +285,11 @@ def analyze(body: ComplaintIn):
     try:
         data = call_gemini(user_msg, ANALYZE_PROMPT)
     except Exception as e:
-        raise HTTPException(502, f"AI processing failed: {e}")
+    import traceback
+    print("========== GEMINI ERROR ==========")
+    traceback.print_exc()
+    print("==================================")
+    raise HTTPException(502, f"AI processing failed: {e}")
     for k in ("department", "ward_and_zone", "issue_category", "tamil_summary"):
         if k not in data:
             raise HTTPException(502, f"AI response missing field: {k}")
